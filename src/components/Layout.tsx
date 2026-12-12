@@ -240,7 +240,11 @@ export function Layout({children}: {children: ReactNode}) {
               </button>
             </div>
           </div>
-
+          <div className="mt-6 pt-6 border-t border-white/10">
+            <p className="text-xs leading-relaxed text-white/75 text-center max-w-5xl mx-auto">
+              This website is a student-created prototype developed for an academic assessment at Flinders University. The business, products, and services presented are fictional and are not available for purchase or commercial engagement. This website is intended for educational purposes only.
+            </p>
+          </div>
           {privacyPanelOpen && (
             <div
               role="region"
