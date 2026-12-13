@@ -2,8 +2,7 @@ import {useEffect, useState, type FormEvent} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {AlertCircle, Calendar, CheckCircle2, Info, Lock} from 'lucide-react';
 import {PageMeta} from '../components/PageMeta';
-import {SITE_CONFIG} from '../config/siteConfig';
-import {trackContactFormSubmit, trackDiscoveryCallClick} from '../lib/analytics';
+import {trackDiscoveryCallClick} from '../lib/analytics';
 
 interface FormState {
   fullName: string;
@@ -63,15 +62,23 @@ export function ContactPage() {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitState, setSubmitState] = useState<
-    'idle' | 'submitting' | 'sent_live' | 'demo_validated' | 'error'
+    'idle' | 'demo_validated' | 'error'
   >('idle');
   const [submitErrorMsg, setSubmitErrorMsg] = useState('');
   const [schedulingNoticeVisible, setSchedulingNoticeVisible] = useState(
     initialIntent === 'discovery',
   );
 
-  const hasLiveEndpoint = Boolean(SITE_CONFIG.contactFormEndpoint.trim());
-  const hasLiveScheduling = Boolean(SITE_CONFIG.schedulingUrl.trim());
+  // Academic prototype: never send enquiry data or open a booking service.
+  const scrollToForm = () => {
+    document.getElementById('enquiry-form-section')?.scrollIntoView({block: 'start'});
+  };
+  const fillSample = () => {
+    setForm({fullName: 'Sample User', businessName: 'Example Business', email: 'demo@example.com', sector: SECTORS[0], challenge: resolveDefaultChallenge(initialIntent, initialService) || CHALLENGES[0], message: ''});
+    setErrors({});
+    setSubmitState('idle');
+    setSubmitErrorMsg('');
+  };
 
   useEffect(() => {
     const resolved = resolveDefaultChallenge(initialIntent, initialService);
@@ -109,79 +116,26 @@ export function ContactPage() {
     return next;
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitErrorMsg('');
-
     const validationErrors = validate();
     setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) {
+    if (Object.keys(validationErrors).length) {
       setSubmitState('error');
       setSubmitErrorMsg('Please review the highlighted fields before continuing.');
+      const first = Object.keys(validationErrors)[0];
+      const ids: Record<string, string> = {fullName: 'contact-full-name', businessName: 'contact-business-name', email: 'contact-email', sector: 'contact-sector', challenge: 'contact-challenge'};
+      requestAnimationFrame(() => document.getElementById(ids[first])?.focus());
       return;
     }
-
-    if (!hasLiveEndpoint) {
-      // Honest Demonstration State: do NOT claim a message was delivered
-      // and do NOT record contact_form_submit when no backend/form service is configured.
-      setSubmitState('demo_validated');
-      return;
-    }
-
-    setSubmitState('submitting');
-    try {
-      const response = await fetch(SITE_CONFIG.contactFormEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          fullName: form.fullName.trim(),
-          businessName: form.businessName.trim(),
-          email: form.email.trim(),
-          sector: form.sector,
-          challenge: form.challenge,
-          message: form.message.trim(),
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Submission failed with status ${response.status}`);
-      }
-
-      // Only record contact_form_submit after verified successful delivery,
-      // and transmit ONLY non-PII categorical fields.
-      trackContactFormSubmit(form.sector, form.challenge);
-      setSubmitState('sent_live');
-      setForm({
-        fullName: '',
-        businessName: '',
-        email: '',
-        sector: '',
-        challenge: '',
-        message: '',
-      });
-    } catch {
-      setSubmitState('error');
-      setSubmitErrorMsg(
-        'The configured form endpoint could not accept this submission right now. Please try again later.',
-      );
-    }
+    setSubmitState('demo_validated');
   };
 
   const handleDiscoveryCallAction = () => {
     trackDiscoveryCallClick('contact_page_primary_cta');
-    if (hasLiveScheduling) {
-      window.location.href = SITE_CONFIG.schedulingUrl;
-    } else {
-      setSchedulingNoticeVisible(true);
-      const formEl = document.getElementById('enquiry-form-section');
-      if (formEl) {
-        formEl.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-    }
+    setSchedulingNoticeVisible(true);
+    scrollToForm();
   };
 
   return (
@@ -203,66 +157,56 @@ export function ContactPage() {
               Let&apos;s Discuss Your Next Stage of Digital Growth.
             </h1>
             <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
-              Share a brief overview of your business and current digital priorities. Whether you
-              need a diagnostic SEO audit or want to talk through lead quality, we start with a
-              clear, practical conversation.
+              Explore how an SEO audit or discovery call could help a small business. This academic prototype does not accept real enquiries or bookings.
             </p>
 
+            <div className="rounded-xl bg-[#F5F7FA] border border-[#14243A]/10 p-5 space-y-2">
+              <h2 className="font-semibold text-[#14243A]">What a proposed 20-minute discovery call would cover</h2>
+              <ul className="list-disc pl-5 text-sm text-[#4B5563] space-y-1">
+                <li>Your website and marketing goals</li>
+                <li>The customers and enquiries you want to attract</li>
+                <li>Suitable services and possible next steps</li>
+              </ul>
+              <p className="text-sm text-[#4B5563]">Illustrative only. No appointment will be booked.</p>
+            </div>
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={handleDiscoveryCallAction}
-                className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#087E83] hover:bg-[#066367] rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#087E83] hover:bg-[#066367] rounded-lg transition-colors whitespace-normal"
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
-                <span>Request a Discovery Call</span>
+                <span>Explore Discovery Call (Demo)</span>
               </button>
-              <a
-                href="#enquiry-form-section"
-                className="inline-flex items-center px-5 py-3.5 text-sm font-semibold text-[#14243A] bg-[#F5F7FA] hover:bg-[#E8EEF4] border border-[#14243A]/15 rounded-lg transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                onClick={scrollToForm}
+                className="inline-flex items-center px-5 py-3.5 text-sm font-semibold text-[#14243A] bg-[#F5F7FA] hover:bg-[#E8EEF4] border border-[#14243A]/15 rounded-lg transition-colors whitespace-normal"
               >
-                Complete Enquiry Form Below
-              </a>
+                Test Enquiry Form
+              </button>
             </div>
           </div>
         </div>
       </section>
 
       {/* Form + Scheduling Configuration Section */}
-      <section id="enquiry-form-section" className="py-14 lg:py-18 bg-[#F5F7FA]">
+      <section id="enquiry-form-section" className="scroll-mt-24 py-14 lg:py-18 bg-[#F5F7FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Enquiry Form */}
           <div className="lg:col-span-7 bg-white rounded-2xl border border-[#14243A]/10 p-7 sm:p-10 space-y-6">
             <div className="space-y-2 pb-4 border-b border-[#14243A]/10">
-              <h2 className="text-2xl font-bold text-[#14243A]">Send a Project Enquiry</h2>
+              <h2 className="text-2xl font-bold text-[#14243A]">Test a Project Enquiry</h2>
               <p className="text-sm text-[#4B5563]">
-                All fields marked with an asterisk (*) are required so we can understand your sector
-                and challenge before replying.
+                Fields marked with an asterisk (*) are required for this demonstration. Use fictional details only.
               </p>
             </div>
 
-            {!hasLiveEndpoint && (
-              <div
-                role="note"
-                className="p-4 rounded-xl bg-[#F5F7FA] border border-[#14243A]/15 flex items-start gap-3 text-xs sm:text-sm text-[#374151]"
-              >
-                <Info className="w-5 h-5 text-[#087E83] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1">
-                  <p className="font-semibold text-[#14243A]">
-                    Demonstration Form Mode (No Endpoint Configured)
-                  </p>
-                  <p className="leading-relaxed">
-                    Because this static site is currently running without an external form backend,
-                    submitting this form validates your inputs locally and displays a demonstration
-                    preview rather than sending a live message. Configure{' '}
-                    <code className="font-mono text-xs text-[#14243A]">
-                      VITE_CONTACT_FORM_ENDPOINT
-                    </code>{' '}
-                    to enable live delivery.
-                  </p>
-                </div>
-              </div>
-            )}
+            <div role="note" className="p-4 rounded-xl bg-[#F5F7FA] border border-[#14243A]/15 space-y-3 text-sm text-[#374151]">
+              <p className="font-semibold">Demonstration only</p>
+              <p>No enquiry will be sent or stored by this form. Please do not enter real personal or business information.</p>
+              <button type="button" onClick={fillSample} className="px-4 py-2 rounded-lg border border-[#087E83] text-[#087E83] font-semibold">Use fictional sample details</button>
+            </div>
 
             {submitState === 'error' && submitErrorMsg && (
               <div
@@ -271,25 +215,6 @@ export function ContactPage() {
               >
                 <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{submitErrorMsg}</span>
-              </div>
-            )}
-
-            {submitState === 'sent_live' && (
-              <div
-                role="status"
-                className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-sm text-emerald-950"
-              >
-                <CheckCircle2
-                  className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <p className="font-semibold">Enquiry submitted successfully</p>
-                  <p>
-                    Your enquiry has been transmitted to the configured endpoint and recorded as a
-                    non-PII conversion event.
-                  </p>
-                </div>
               </div>
             )}
 
@@ -304,10 +229,7 @@ export function ContactPage() {
                     Demonstration Mode Only — Enquiry Not Delivered
                   </p>
                   <p className="text-xs sm:text-sm leading-relaxed">
-                    Your inputs passed client-side validation. Because no external form backend is
-                    configured yet, <strong>this enquiry has not been sent or stored</strong>, and
-                    no <code className="font-mono text-xs">contact_form_submit</code> GA4 event was
-                    recorded.
+                    Your sample details passed validation. No enquiry was sent or saved by the form, and no successful enquiry event was recorded.
                   </p>
                   <p className="text-xs">
                     Prepared summary: <strong>{form.sector}</strong> &middot;{' '}
@@ -317,7 +239,7 @@ export function ContactPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <form onSubmit={handleSubmit} noValidate autoComplete="off" className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
                   <label
@@ -330,7 +252,7 @@ export function ContactPage() {
                     id="contact-full-name"
                     name="fullName"
                     type="text"
-                    autoComplete="name"
+                    autoComplete="off"
                     required
                     aria-required="true"
                     aria-invalid={Boolean(errors.fullName)}
@@ -360,7 +282,7 @@ export function ContactPage() {
                     id="contact-business-name"
                     name="businessName"
                     type="text"
-                    autoComplete="organization"
+                    autoComplete="off"
                     required
                     aria-required="true"
                     aria-invalid={Boolean(errors.businessName)}
@@ -391,7 +313,7 @@ export function ContactPage() {
                   id="contact-email"
                   name="email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete="off"
                   required
                   aria-required="true"
                   aria-invalid={Boolean(errors.email)}
@@ -495,7 +417,7 @@ export function ContactPage() {
                   rows={4}
                   value={form.message}
                   onChange={(e) => setForm({...form, message: e.target.value})}
-                  placeholder="Share your current website URL or key priorities (optional)."
+                  placeholder="Describe a fictional marketing challenge (optional)."
                   className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#14243A]/20 bg-white text-[#14243A] focus:border-[#087E83]"
                 />
               </div>
@@ -504,24 +426,16 @@ export function ContactPage() {
               <div className="p-4 rounded-xl bg-[#F5F7FA] border border-[#14243A]/10 flex items-start gap-3 text-xs text-[#4B5563]">
                 <Lock className="w-4 h-4 text-[#087E83] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">
-                  <strong className="text-[#14243A]">Privacy Notice:</strong> Details entered here
-                  are used solely to evaluate and respond to your enquiry. Signal &amp; Scale never
-                  transmits names, email addresses, business names, or message text to Google
-                  Analytics 4.
+                  <strong className="text-[#14243A]">Privacy Notice:</strong> Use fictional details only. This form validates inputs locally and does not transmit them. Website interaction analytics may still operate according to your consent settings.
                 </p>
               </div>
 
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <button
                   type="submit"
-                  disabled={submitState === 'submitting'}
-                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-[#14243A] hover:bg-[#0E1A2B] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-[#14243A] hover:bg-[#0E1A2B] disabled:opacity-60 rounded-lg transition-colors whitespace-normal"
                 >
-                  {submitState === 'submitting'
-                    ? 'Sending Enquiry...'
-                    : hasLiveEndpoint
-                      ? 'Send an Enquiry'
-                      : 'Test Enquiry Form (Demonstration)'}
+                  Validate Sample Enquiry
                 </button>
               </div>
             </form>
@@ -538,45 +452,18 @@ export function ContactPage() {
                 Website &amp; SEO Audit, 90-Day Roadmap, or GA4 Measurement review.
               </p>
 
-              {hasLiveScheduling ? (
-                <a
-                  href={SITE_CONFIG.schedulingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackDiscoveryCallClick('contact_sidebar_scheduling')}
-                  className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 text-sm font-semibold text-white bg-[#087E83] hover:bg-[#066367] rounded-lg transition-colors"
-                >
-                  <Calendar className="w-4 h-4" aria-hidden="true" />
-                  <span>Open Live Scheduling Calendar</span>
-                </a>
-              ) : (
-                <div className="p-4 rounded-xl bg-[#F5F7FA] border border-[#14243A]/15 space-y-2">
-                  <p className="text-xs font-semibold text-[#14243A]">
-                    Configurable Scheduling Placeholder
-                  </p>
-                  <p className="text-xs leading-relaxed text-[#4B5563]">
-                    Live calendar booking is not connected yet. Set{' '}
-                    <code className="font-mono text-[#14243A]">VITE_SCHEDULING_URL</code> (e.g.
-                    Calendly or Microsoft Bookings) in your environment configuration to activate
-                    direct time-slot booking here.
-                  </p>
-                  {schedulingNoticeVisible && (
-                    <p className="text-xs font-medium text-[#087E83]">
-                      In the meantime, please use the demonstration enquiry form alongside to test
-                      your discovery request details.
-                    </p>
-                  )}
-                </div>
-              )}
+              <div className="p-4 rounded-xl bg-[#F5F7FA] border border-[#14243A]/15 space-y-2">
+                <p className="text-sm font-semibold text-[#14243A]">No live bookings</p>
+                <p className="text-sm text-[#4B5563]">This is an academic demonstration of a proposed consultation process.</p>
+                {schedulingNoticeVisible && <p role="status" className="text-sm text-[#087E83]">You can test the enquiry form using fictional sample details.</p>}
+              </div>
             </div>
 
             <div className="bg-white rounded-2xl border border-[#14243A]/10 p-7 space-y-4">
               <h2 className="text-lg font-semibold text-[#14243A]">Operating Model</h2>
               <p className="text-sm leading-relaxed text-[#4B5563]">
                 Signal &amp; Scale is structured as a remote-first Australian consultancy concept
-                without a physical storefront or public telephone reception line. Communication is
-                initiated via structured enquiry or scheduled video call once live endpoints are
-                connected.
+                without a physical storefront or public telephone reception line. The proposed communication channels are structured enquiries and video calls; neither is available commercially through this prototype.
               </p>
               <div className="pt-3 border-t border-[#14243A]/10 space-y-2 text-xs text-[#4B5563]">
                 <p>
@@ -584,8 +471,7 @@ export function ContactPage() {
                   goals, service priorities, and lead-quality bottlenecks.
                 </p>
                 <p>
-                  <strong className="text-[#14243A]">No obligation:</strong> We will tell you
-                  honestly if an SEO audit is not yet the highest-priority spend for your stage.
+                  <strong className="text-[#14243A]">No obligation:</strong> The proposed consultation would help identify whether an SEO audit is a suitable starting point.
                 </p>
               </div>
             </div>
