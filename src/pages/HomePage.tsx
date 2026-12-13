@@ -21,7 +21,7 @@ const INDUSTRIES = [
     title: 'IT Support & Managed Service Providers',
     summary:
       'Small MSPs and IT support firms whose buyers search for specific managed services, Microsoft 365 support, or cybersecurity continuity rather than generic tech jargon.',
-    focus: 'Service-specific search visibility and clear SLA enquiry pathways.',
+    focus: 'Help customers find specific IT services and enquire about support agreements.',
   },
   {
     icon: Calculator,
@@ -71,7 +71,7 @@ const SOLUTIONS = [
     icon: FileSearch,
     title: 'Website & SEO Audits',
     description:
-      'A structured diagnostic of technical accessibility, service-page clarity, search intent alignment, and conversion barriers.',
+      'A review of how easily customers can find your website, understand your services and make an enquiry.',
     linkTo: '/services#audit',
     linkLabel: 'Review audit scope',
   },
@@ -87,7 +87,7 @@ const SOLUTIONS = [
     icon: BarChart3,
     title: 'Measurement & Performance Reporting',
     description:
-      'Clean GA4 event tracking and plain-English reporting focused on qualified leads, traffic intent, and actionable next steps.',
+      'Google Analytics 4 (GA4) tracking and clear reports showing how visitors find your website, what they do and what to improve next.',
     linkTo: '/services#reporting',
     linkLabel: 'See reporting approach',
   },
@@ -161,8 +161,8 @@ export function HomePage() {
                 Turn Your B2B Expertise Into Measurable Growth.
               </h1>
               <p className="text-lg leading-relaxed text-[#374151] max-w-2xl">
-                Practical SEO, conversion strategy and performance insights for Australian service
-                businesses ready to attract better-qualified enquiries.
+                Helping Australian service businesses appear in relevant Google searches through search
+                engine optimisation (SEO), improve their websites and attract more suitable enquiries.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-4">
@@ -181,6 +181,17 @@ export function HomePage() {
                   Explore Our Services
                 </Link>
               </div>
+              <nav aria-label="Quick service links" className="space-y-2">
+                <p className="text-sm font-semibold text-[#14243A]">Find the right service</p>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {SOLUTIONS.map((solution) => (
+                    <Link key={solution.title} to={solution.linkTo}
+                      className="text-sm font-medium text-[#087E83] underline underline-offset-4 hover:text-[#066367] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                      {solution.linkLabel}
+                    </Link>
+                  ))}
+                </div>
+              </nav>
             </div>
 
             <div className="lg:col-span-5">
@@ -267,6 +278,10 @@ export function HomePage() {
                   <p className="pt-4 border-t border-[#14243A]/10 text-xs font-medium text-[#14243A]">
                     Priority: {sector.focus}
                   </p>
+                  <Link to="/industries" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087E83] hover:text-[#066367] underline underline-offset-4">
+                    Explore industry information
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
                 </article>
               );
             })}
@@ -320,14 +335,13 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {SOLUTIONS.map((solution, index) => {
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {SOLUTIONS.map((solution) => {
               const Icon = solution.icon;
-              const colSpan = index === 0 ? 'lg:col-span-5' : index === 1 ? 'lg:col-span-4' : 'lg:col-span-3';
               return (
                 <article
                   key={solution.title}
-                  className={`${colSpan} bg-white rounded-xl border border-[#14243A]/10 p-7 flex flex-col justify-between space-y-6`}
+                  className="bg-white rounded-xl border border-[#14243A]/10 p-7 flex flex-col justify-between space-y-6"
                 >
                   <div className="space-y-4">
                     <div className="w-10 h-10 rounded-lg bg-[#14243A] text-white flex items-center justify-center">
@@ -347,6 +361,10 @@ export function HomePage() {
               );
             })}
           </div>
+          <Link to="/evidence" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#087E83] hover:text-[#066367] underline underline-offset-4">
+            View sample deliverables and measurement methodology
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -501,6 +519,15 @@ export function HomePage() {
             Discuss your current website, search visibility, and lead quality goals in a focused
             introductory conversation—with no obligation or high-pressure sales pitch.
           </p>
+          <div className="max-w-xl mx-auto rounded-xl border border-[#14243A]/10 bg-[#F5F7FA] p-6 text-left space-y-3">
+            <h3 className="text-lg font-semibold text-[#14243A]">What would a discovery call cover?</h3>
+            <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed text-[#4B5563]">
+              <li>Your website and current marketing challenges.</li>
+              <li>The types of customers and enquiries you want to attract.</li>
+              <li>Potential service options and practical next steps.</li>
+            </ul>
+            <p className="text-sm text-[#4B5563]">This is a demonstration of a proposed 20-minute consultation. No actual booking is made.</p>
+          </div>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/contact?intent=discovery"
