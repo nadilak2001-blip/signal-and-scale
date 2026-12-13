@@ -26,11 +26,11 @@ const SERVICES: ServiceDetail[] = [
     number: '01',
     title: 'Website & SEO Audit',
     tagline:
-      'A comprehensive diagnostic of search visibility, messaging clarity, and conversion barriers across your core pages.',
+      'Find out why your website may be difficult to find on Google or why visitors leave without making an enquiry.',
     whoItIsFor:
       'Australian B2B service firms (1–20 staff) with an existing website that generates few qualified enquiries or lacks clarity on technical and on-page gaps.',
     challengeAddressed:
-      'Hidden crawl issues, unaligned service-page titles, confusing navigation, and subtle conversion friction that quietly cost you qualified leads.',
+      'Search engine indexing problems, unclear page titles, confusing navigation and obstacles that prevent potential customers from enquiring.',
     scopeOfWork: [
       'Website structure review covering navigation hierarchy, page depth, and service-page separation',
       'On-page SEO assessment for core commercial pages (titles, headings, metadata, internal context)',
@@ -59,7 +59,7 @@ const SERVICES: ServiceDetail[] = [
     number: '02',
     title: '90-Day Content & Conversion Roadmap',
     tagline:
-      'A practical quarter-by-quarter plan connecting buyer search intent with structured service pages and conversion pathways.',
+      'A practical three-month plan to improve your website content, answer customer questions and encourage relevant enquiries.',
     whoItIsFor:
       'Service businesses ready to strengthen core service pages, answer buyer questions systematically, and move away from ad-hoc blog publishing.',
     challengeAddressed:
@@ -91,7 +91,7 @@ const SERVICES: ServiceDetail[] = [
     number: '03',
     title: 'Measurement & Performance Reporting',
     tagline:
-      'Reliable Google Analytics 4 configuration and plain-English performance reviews centred on genuine enquiry outcomes.',
+      'Use Google Analytics 4 (GA4) to understand where visitors come from, what they do and which actions indicate interest in your services.',
     whoItIsFor:
       'B2B owners and practice managers tired of dashboards full of raw session counts that do not explain where real enquiries originate.',
     challengeAddressed:
@@ -218,10 +218,34 @@ export function ServicesPage() {
               Practical Digital Services Built Around Measurable Enquiries
             </h1>
             <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
-              Signal &amp; Scale structures work into three clearly bounded services—covering
-              diagnosis, 90-day execution planning, and GA4 measurement. Every engagement is scoped
-              to your business size and current website maturity.
+              Choose from three clearly defined services: find website problems, plan improvements,
+              or measure performance. Each proposed service is tailored to your business size and website needs.
             </p>
+          </div>
+
+          {/* Plain-English service selection guide */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-[#14243A]">Which service is right for you?</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {SERVICES.map((service, index) => (
+                <div key={service.id} className="rounded-xl border border-[#14243A]/10 bg-[#F5F7FA] p-5 space-y-3">
+                  <h3 className="font-semibold text-[#14243A]">
+                    {['Find out why enquiries are low', 'Plan your next three months', 'Understand website performance'][index]}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[#4B5563]">{service.tagline}</p>
+                  <button type="button" onClick={() => handleSelectService(service)}
+                    aria-controls={service.anchor}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#087E83] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                    {service.title}<ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-[#087E83]">
+              <Link to="/industries" className="hover:underline">Explore services by industry</Link>
+              <Link to="/evidence" className="hover:underline">View sample deliverables</Link>
+            </div>
+            <p className="text-sm text-[#4B5563]">Academic prototype: these services and enquiry pathways are illustrative only.</p>
           </div>
 
           {/* Interactive Service Quick-Jump Controls */}
@@ -237,7 +261,9 @@ export function ServicesPage() {
                   key={service.id}
                   type="button"
                   onClick={() => handleSelectService(service)}
-                  className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  aria-pressed={isActive}
+                  aria-controls={service.anchor}
+                  className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-normal ${
                     isActive
                       ? 'bg-[#14243A] text-white'
                       : 'bg-[#F5F7FA] text-[#14243A] hover:bg-[#E8EEF4] border border-[#14243A]/10'
@@ -258,7 +284,7 @@ export function ServicesPage() {
             <article
               key={service.id}
               id={service.anchor}
-              className="scroll-mt-24 bg-white rounded-2xl border border-[#14243A]/10 p-7 sm:p-10 space-y-8"
+              className="scroll-mt-24 bg-white rounded-2xl border border-[#14243A]/10 p-5 sm:p-10 space-y-8"
             >
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-8 border-b border-[#14243A]/10">
                 <div className="space-y-3 max-w-3xl">
@@ -271,7 +297,7 @@ export function ServicesPage() {
                   <p className="text-base text-[#4B5563] leading-relaxed">{service.tagline}</p>
                 </div>
                 <div className="shrink-0 space-y-1 lg:text-right">
-                  <p className="text-xs font-medium text-[#6B7280]">Engagement Pricing</p>
+                  <p className="text-xs font-medium text-[#6B7280]">Proposed Engagement Scope</p>
                   <p className="text-base font-semibold text-[#14243A]">
                     Request a tailored scope
                   </p>
@@ -350,7 +376,7 @@ export function ServicesPage() {
                       trackDiscoveryCallClick(`service_card_${service.id}`);
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#087E83] hover:bg-[#066367] rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#087E83] hover:bg-[#066367] rounded-lg transition-colors whitespace-normal"
                 >
                   <span>{service.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -375,7 +401,7 @@ export function ServicesPage() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#14243A]/10">
+          <div role="region" aria-label="Service comparison table, scroll horizontally if needed" tabIndex={0} className="overflow-x-auto rounded-xl border border-[#14243A]/10 focus-visible:outline focus-visible:outline-2">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="bg-[#14243A] text-white text-sm">
@@ -458,7 +484,7 @@ export function ServicesPage() {
               to="/evidence"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#087E83] hover:text-[#066367]"
             >
-              <span>Inspect our Evidence &amp; Methodology page</span>
+              <span>View sample deliverables and evaluation methodology</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
