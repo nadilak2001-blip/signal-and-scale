@@ -130,7 +130,7 @@ const AUDIT_FRAMEWORK = [
     icon: SearchCheck,
     title: '01. Technical Accessibility & Indexation',
     points: [
-      'Crawlability, robots.txt, XML sitemap hygiene, and canonical URL alignment',
+      'Check whether search engines can find and index the correct pages (robots.txt, XML sitemap and canonical URLs).',
       'Mobile viewport usability, tap spacing, and Core Web Vitals bottlenecks',
       'Clean semantic headings (single H1, logical H2/H3 structure)',
     ],
@@ -141,14 +141,14 @@ const AUDIT_FRAMEWORK = [
     points: [
       'Alignment between service pages and commercial Australian B2B search terms',
       'Title tags, meta descriptions, and internal linking between guides and services',
-      'Identification of overlapping or cannibalised pages',
+      'Identify pages competing for the same search terms.',
     ],
   },
   {
     icon: Gauge,
     title: '03. Conversion Pathway Friction',
     points: [
-      'Above-the-fold clarity: who the service is for and what outcome it supports',
+      'Check whether the first visible part of a page explains who the service is for and what it helps achieve.',
       'CTA specificity, form field burden, and visible privacy reassurance',
       'Removal of distracting navigation dead-ends on commercial landing pages',
     ],
@@ -157,7 +157,7 @@ const AUDIT_FRAMEWORK = [
     icon: FileCheck2,
     title: '04. Measurement Integrity',
     points: [
-      'Verification that GA4 records form submissions and call clicks without duplicate events',
+      'Check that GA4 records intended enquiry interactions without duplicates; this prototype tracks clicks, not successful form submissions.',
       'Confirmation that personally identifiable information is excluded from analytics payloads',
       'Simple lead-fit classification outside GA4 to evaluate enquiry quality',
     ],
@@ -181,8 +181,8 @@ const PROPOSED_KPIS = [
     whyItMatters: 'Prevents optimising solely for enquiry volume when lead quality is what drives revenue.',
   },
   {
-    metric: 'Search Impression Share on Priority Topics',
-    definition: 'Google Search Console visibility trends across agreed commercial and advisory topic clusters.',
+    metric: 'Search Impressions on Priority Topics',
+    definition: 'Number of times pages appear in Google search results for selected service-related queries, as reported by Google Search Console.',
     whyItMatters: 'Provides an early directional indicator before full ranking maturity occurs.',
   },
 ];
@@ -228,11 +228,32 @@ export function EvidencePage() {
               when reliable real-world results and explicit client permission are available.
             </p>
           </div>
+          <nav aria-label="Evidence page sections" className="space-y-3">
+            <h2 className="text-lg font-semibold text-[#14243A]">Explore this page</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                ['audit-framework', 'Audit framework'],
+                ['demo-dashboard', 'Sample reporting dashboard'],
+                ['reporting-kpis', 'Performance measures'],
+                ['sample-deliverables', 'Sample deliverables'],
+              ].map(([id, label]) => (
+                <button key={id} type="button"
+                  onClick={() => {
+                    const target = document.getElementById(id);
+                    target?.focus({preventScroll: true});
+                    target?.scrollIntoView({block: 'start'});
+                  }}
+                  className="text-left px-4 py-3 rounded-lg border border-[#14243A]/15 bg-[#F5F7FA] text-sm font-semibold text-[#14243A] hover:bg-[#E8EEF4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#087E83]">
+                  {label}
+                </button>
+              ))}
+            </div>
+          </nav>
         </div>
       </section>
 
       {/* Illustrative SEO Audit Framework */}
-      <section className="py-14 lg:py-18 bg-[#F5F7FA]">
+      <section id="audit-framework" tabIndex={-1} className="scroll-mt-24 py-14 lg:py-18 bg-[#F5F7FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold tracking-wide text-[#087E83]">
@@ -275,7 +296,7 @@ export function EvidencePage() {
       </section>
 
       {/* Fictional Demonstration Performance Dashboard */}
-      <section className="py-16 bg-white border-y border-[#14243A]/10">
+      <section id="demo-dashboard" tabIndex={-1} className="scroll-mt-24 py-16 bg-white border-y border-[#14243A]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
@@ -291,12 +312,13 @@ export function EvidencePage() {
             <div
               role="group"
               aria-label="Demonstration scenario selector"
-              className="inline-flex p-1 bg-[#F5F7FA] rounded-lg border border-[#14243A]/10 shrink-0"
+              className="flex flex-wrap p-1 gap-1 bg-[#F5F7FA] rounded-lg border border-[#14243A]/10 max-w-full"
             >
               <button
                 type="button"
                 onClick={() => setScenario('baseline')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                aria-pressed={scenario === 'baseline'}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-normal text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#087E83] ${
                   scenario === 'baseline'
                     ? 'bg-[#14243A] text-white'
                     : 'text-[#4B5563] hover:text-[#14243A]'
@@ -307,7 +329,8 @@ export function EvidencePage() {
               <button
                 type="button"
                 onClick={() => setScenario('target_model')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                aria-pressed={scenario === 'target_model'}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-normal text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#087E83] ${
                   scenario === 'target_model'
                     ? 'bg-[#14243A] text-white'
                     : 'text-[#4B5563] hover:text-[#14243A]'
@@ -318,7 +341,8 @@ export function EvidencePage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#14243A]/15 bg-[#F5F7FA] p-6 sm:p-8 space-y-6">
+          <p className="text-sm text-[#4B5563] leading-relaxed">Select either scenario to compare the same reporting measures. The target model illustrates a possible reporting example, not a forecast, actual improvement or guaranteed outcome.</p>
+          <div aria-live="polite" className="rounded-2xl border border-[#14243A]/15 bg-[#F5F7FA] p-4 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#14243A]/10">
               <span className="text-sm font-semibold text-[#14243A]">{activeDemo.label}</span>
               <span className="font-mono text-xs text-[#B45309] font-medium">
@@ -341,7 +365,7 @@ export function EvidencePage() {
               ))}
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[#14243A]/10 bg-white">
+            <div tabIndex={0} role="region" aria-label="Fictional traffic table, scroll horizontally if needed" className="overflow-x-auto rounded-xl border border-[#14243A]/10 bg-white">
               <table className="w-full text-left border-collapse min-w-[640px]">
                 <thead>
                   <tr className="border-b border-[#14243A]/10 text-xs font-semibold text-[#4B5563] bg-[#F5F7FA]">
@@ -390,7 +414,7 @@ export function EvidencePage() {
       {/* Proposed KPIs & Sample Deliverables */}
       <section className="py-16 bg-[#F5F7FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7 space-y-6">
+          <div id="reporting-kpis" tabIndex={-1} className="scroll-mt-24 lg:col-span-7 space-y-6">
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-wide text-[#087E83]">Proposed KPIs</p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#14243A]">
@@ -417,8 +441,9 @@ export function EvidencePage() {
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white rounded-2xl border border-[#14243A]/10 p-7 space-y-4">
+            <div id="sample-deliverables" tabIndex={-1} className="scroll-mt-24 bg-white rounded-2xl border border-[#14243A]/10 p-7 space-y-4">
               <h2 className="text-xl font-bold text-[#14243A]">Sample Deliverables Checklist</h2>
+              <p className="text-sm text-[#4B5563]">Examples of the documents a proposed engagement would produce; not completed client work.</p>
               <ul className="space-y-3 text-sm text-[#374151]">
                 <li>
                   <strong className="text-[#14243A]">1. Audit Summary Brief:</strong> Plain-English
@@ -437,6 +462,7 @@ export function EvidencePage() {
                   taxonomy aligned to real enquiries.
                 </li>
               </ul>
+              <Link to="/services" className="inline-flex items-center gap-2 text-sm font-semibold text-[#087E83] hover:underline">Explore service scope <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
             </div>
 
             <div className="bg-[#14243A] text-white rounded-2xl p-7 space-y-4">
